@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6C63FF">
+    <title> EmoQuest MX - Domina tus Emociones</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6C63FF;
+            --secondary: #FF6B6B;
+            --accent: #4ECDC4;
+            --warning: #FFE66D;
+            --pink: #FF6B9D;
+            --dark: #2C3E50;
+            --light: #F7F9FC;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --gradient-5: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* PANTALLA DE INICIO CON COUNTDOWN */
+        #startScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #6C63FF 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: bgPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.1); }
+        }
+
+        .game-title {
+            font-size: 4rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 4px 4px 0px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            animation: bounce 1s ease infinite;
+            text-align: center;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .countdown-container {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 30px;
+            border: 4px solid white;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            margin: 20px;
+        }
+
+        .countdown-number {
+            font-size: 8rem;
+            font-weight: 900;
+            color: var(--warning);
+            text-shadow: 4px 4px 0px rgba(0,0,0,0.4);
+            animation: pulse 1s ease infinite;
+            line-height: 1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .countdown-text {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .start-btn {
+            margin-top: 30px;
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255,107,107,0.4);
+            transition: all 0.3s;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 10px 30px rgba(255,107,107,0.4); }
+            50% { box-shadow: 0 10px 50px rgba(255,107,107,0.8); }
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* APP PRINCIPAL */
+        #mainApp {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--gradient-1);
+            padding: 20px;
+            color: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(5px);
+        }
+
+        .timer-box {
+            background: var(--secondary);
+            animation: timerPulse 1s ease infinite;
+        }
+
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* NAVEGACIÓN */
+        .nav-menu {
+            background: white;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .nav-btn.active {
+            background: var(--gradient-1);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .nav-btn:not(.active) {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .nav-btn:hover:not(.active) {
+            background: #e0e0e0;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-card {
+            background: var(--gradient-1);
+            border-radius: 30px;
+            padding: 40px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(108,99,255,0.3);
+        }
+
+        .welcome-card h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+
+        .welcome-card p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        /* TARJETAS DE MÓDULOS */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .module-card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient-1);
+        }
+
+        .module-card:nth-child(2)::before { background: var(--gradient-2); }
+        .module-card:nth-child(3)::before { background: var(--gradient-3); }
+        .module-card:nth-child(4)::before { background: var(--gradient-4); }
+        .module-card:nth-child(5)::before { background: var(--gradient-5); }
+
+        .module-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        .module-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .module-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .module-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .module-level {
+            display: inline-block;
+            background: var(--warning);
+            color: var(--dark);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            margin-top: 15px;
+        }
+
+        /* CONTENIDO EDUCATIVO */
+        .content-card {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .content-card h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .concept-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-left: 5px solid var(--primary);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .emoji-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .emoji-list li {
+            padding: 15px;
+            margin: 10px 0;
+            background: var(--light);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .emoji-list li:hover {
+            background: #e0e0e0;
+            transform: translateX(10px);
+        }
+
+        .emoji-list .emoji {
+            font-size: 2rem;
+        }
+
+        /* RETOS INTERACTIVOS */
+        .challenge-container {
+            background: var(--gradient-3);
+            border-radius: 25px;
+            padding: 40px;
+            color: white;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .challenge-timer {
+            font-size: 4rem;
+            font-weight: 900;
+            margin: 20px 0;
+            text-shadow: 3px 3px 0px rgba(0,0,0,0.2);
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 20px 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .challenge-question {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            font-weight: 700;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .option-btn {
+            padding: 20px;
+            border: 3px solid white;
+            background: rgba(255,255,255,0.9);
+            color: var(--dark);
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .option-btn:hover {
+            background: white;
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .option-btn.correct {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+            animation: correctPulse 0.5s ease;
+        }
+
+        .option-btn.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* ESCENARIOS */
+        .scenario-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 3px dashed var(--secondary);
+        }
+
+        .scenario-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .scenario-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        /* PROYECTO DE VIDA */
+        .vision-board {
+            background: var(--gradient-5);
+            border-radius: 25px;
+            padding: 40px;
+            color: white;
+            margin: 30px 0;
+        }
+
+        .vision-board h3 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .goal-input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            margin: 10px 0;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .goal-input:focus {
+            outline: 3px solid rgba(255,255,255,0.5);
+        }
+
+        .add-goal-btn {
+            background: white;
+            color: var(--pink);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .add-goal-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .goals-list {
+            margin-top: 30px;
+        }
+
+        .goal-item {
+            background: rgba(255,255,255,0.9);
+            color: var(--dark);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .goal-checkbox {
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+        }
+
+        .goal-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        /* QUIZ FINAL */
+        .quiz-container {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-1);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .question-number {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 20px 0;
+            color: var(--dark);
+        }
+
+        /* RESULTADOS */
+        .results-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .results-content {
+            background: white;
+            border-radius: 30px;
+            padding: 50px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .trophy {
+            font-size: 6rem;
+            margin-bottom: 20px;
+            animation: rotate 2s ease infinite;
+        }
+
+        @keyframes rotate {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .badge {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 2.5rem;
+            transition: all 0.3s;
+        }
+
+        .badge.unlocked {
+            background: var(--warning);
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(255,230,109,0.5);
+        }
+
+        .badge.locked {
+            opacity: 0.3;
+            filter: grayscale(100%);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .game-title { font-size: 2.5rem; }
+            .countdown-number { font-size: 5rem; }
+            .countdown-container { padding: 20px; }
+            .welcome-card h1 { font-size: 1.8rem; }
+            .content-card h2 { font-size: 1.5rem; }
+            .challenge-timer { font-size: 3rem; padding: 15px 30px; }
+            .modules-grid { grid-template-columns: 1fr; }
+        }
+
+        /* EFECTOS ESPECIALES */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--warning);
+            position: absolute;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* TOAST NOTIFICATIONS */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--dark);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .toast.success { background: #4CAF50; }
+        .toast.error { background: #f44336; }
+        .toast.info { background: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA DE INICIO CON COUNTDOWN -->
+    <div id="startScreen">
+        <h1 class="game-title">🎮 EmoQuest MX 🇲</h1>
+        <div class="countdown-container">
+            <div class="countdown-number" id="countdownNumber">3</div>
+            <div class="countdown-text">¡Prepárate para el reto!</div>
+        </div>
+        <button class="start-btn" id="startBtn" disabled>
+            🚀 INICIAR AVENTURA
+        </button>
+    </div>
+
+    <!-- APP PRINCIPAL -->
+    <div id="mainApp">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span>🎯</span>
+                    <span>EmoQuest MX</span>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span>⭐</span>
+                        <span id="totalPoints">0 pts</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>🏆</span>
+                        <span id="level">Nivel 1</span>
+                    </div>
+                    <div class="stat-item timer-box">
+                        <span>⏱️</span>
+                        <span id="sessionTimer">25:00</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVEGACIÓN -->
+        <nav class="nav-menu">
+            <div class="nav-container">
+                <button class="nav-btn active" onclick="showSection('inicio')">🏠 Inicio</button>
+                <button class="nav-btn" onclick="showSection('conceptos')">📚 Conceptos</button>
+                <button class="nav-btn" onclick="showSection('autoconocimiento')">🔍 Autoconocimiento</button>
+                <button class="nav-btn" onclick="showSection('autorregulacion')">🎭 Autorregulación</button>
+                <button class="nav-btn" onclick="showSection('empatia')">🤝 Empatía</button>
+                <button class="nav-btn" onclick="showSection('proyecto')">🎯 Proyecto de Vida</button>
+                <button class="nav-btn" onclick="showSection('reto')">⚡ Reto Final</button>
+            </div>
+        </nav>
+
+        <!-- CONTENIDO -->
+        <main class="container">
+            <!-- SECCIÓN INICIO -->
+            <section id="inicio" class="section active">
+                <div class="welcome-card floating">
+                    <h1>¡Bienvenido a EmoQuest MX! 🎮</h1>
+                    <p>
+                        Prepárate para dominar tus emociones y convertirte en un verdadero 
+                        experto en Inteligencia Emocional. Completa los módulos, gana puntos 
+                        y desbloquea logros mientras aprendes habilidades que te servirán 
+                        toda la vida. ¡Tu proyecto de vida comienza aquí!
+                    </p>
+                </div>
+
+                <div class="modules-grid">
+                    <div class="module-card" onclick="showSection('conceptos')">
+                        <div class="module-icon">📖</div>
+                        <h3>¿Qué es la IE?</h3>
+                        <p>Descubre los fundamentos de la Inteligencia Emocional y por qué es más importante que el coeficiente intelectual.</p>
+                        <span class="module-level">Nivel 1 - 100 pts</span>
+                    </div>
+
+                    <div class="module-card" onclick="showSection('autoconocimiento')">
+                        <div class="module-icon">🔍</div>
+                        <h3>Autoconocimiento</h3>
+                        <p>Aprende a identificar y comprender tus emociones. Conócete a ti mismo es el primer paso.</p>
+                        <span class="module-level">Nivel 2 - 150 pts</span>
+                    </div>
+
+                    <div class="module-card" onclick="showSection('autorregulacion')">
+                        <div class="module-icon">🎭</div>
+                        <h3>Autorregulación</h3>
+                        <p>Domina el arte de gestionar tus emociones. Controla el estrés y la ansiedad.</p>
+                        <span class="module-level">Nivel 3 - 200 pts</span>
+                    </div>
+
+                    <div class="module-card" onclick="showSection('empatia')">
+                        <div class="module-icon">🤝</div>
+                        <h3>Empatía y Social</h3>
+                        <p>Desarrolla habilidades para entender a los demás y construir relaciones sólidas.</p>
+                        <span class="module-level">Nivel 4 - 250 pts</span>
+                    </div>
+
+                    <div class="module-card" onclick="showSection('proyecto')">
+                        <div class="module-icon">🎯</div>
+                        <h3>Proyecto de Vida</h3>
+                        <p>Aplica todo lo aprendido para diseñar tu futuro y alcanzar tus metas.</p>
+                        <span class="module-level">Nivel 5 - 300 pts</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN CONCEPTOS -->
+            <section id="conceptos" class="section">
+                <div class="content-card">
+                    <h2><span>📖</span> Fundamentos de la Inteligencia Emocional</h2>
+                    
+                    <div class="concept-box">
+                        <strong>¿Qué es la Inteligencia Emocional?</strong><br>
+                        Es la capacidad de reconocer, comprender y gestionar nuestras propias emociones, 
+                        así como reconocer, comprender e influir en las emociones de los demás. 
+                        <br><br>
+                        <em>"No es lo que te pasa, sino cómo reaccionas ante lo que te pasa"</em> - Epicteto
+                    </div>
+
+                    <h3 style="margin: 30px 0 20px; color: var(--primary);">🧠 Los 5 Pilares de la IE</h3>
+                    
+                    <ul class="emoji-list">
+                        <li>
+                            <span class="emoji">🔍</span>
+                            <div>
+                                <strong>Autoconocimiento Emocional</strong><br>
+                                Reconocer nuestras emociones en tiempo real y entender cómo nos afectan.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">🎭</span>
+                            <div>
+                                <strong>Autorregulación</strong><br>
+                                Gestionar nuestras emociones de manera saludable, especialmente en momentos de estrés.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">🔥</span>
+                            <div>
+                                <strong>Motivación Intrínseca</strong><br>
+                                Usar nuestras emociones para perseguir metas y mantener el optimismo.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">💝</span>
+                            <div>
+                                <strong>Empatía</strong><br>
+                                Comprender las emociones de los demás y ver el mundo desde su perspectiva.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">🤝</span>
+                            <div>
+                                <strong>Habilidades Sociales</strong><br>
+                                Construir relaciones saludables, comunicarnos asertivamente y trabajar en equipo.
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="challenge-container" style="margin-top: 30px;">
+                        <h3>🎯 Reto Rápido: Conceptos</h3>
+                        <p>Demuestra lo que aprendiste</p>
+                        <button class="start-btn" onclick="startChallenge('conceptos')" style="margin-top: 20px;">
+                            Iniciar Reto ⚡
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN AUTOCONOCIMIENTO -->
+            <section id="autoconocimiento" class="section">
+                <div class="content-card">
+                    <h2><span>🔍</span> Autoconocimiento Emocional</h2>
+                    
+                    <div class="concept-box">
+                        <strong>Conócete a ti mismo</strong><br>
+                        El autoconocimiento es la base de la inteligencia emocional. Sin entender 
+                        qué sentimos y por qué, no podemos gestionar nuestras emociones efectivamente.
+                    </div>
+
+                    <h3 style="margin: 30px 0 20px; color: var(--secondary);">🎨 Identifica tus Emociones</h3>
+                    
+                    <div class="scenario-box">
+                        <div class="scenario-title">📝 Ejercicio: Mi Termómetro Emocional</div>
+                        <div class="scenario-text">
+                            Durante el día, las emociones cambian como el clima. 
+                            ¿Cómo te sientes en este momento? Identifica:
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px;">
+                            <button class="option-btn" onclick="selectEmotion('alegría', this)">😊 Alegría</button>
+                            <button class="option-btn" onclick="selectEmotion('tristeza', this)">😢 Tristeza</button>
+                            <button class="option-btn" onclick="selectEmotion('enojo', this)">😠 Enojo</button>
+                            <button class="option-btn" onclick="selectEmotion('miedo', this)">😰 Miedo</button>
+                            <button class="option-btn" onclick="selectEmotion('calma', this)">😌 Calma</button>
+                            <button class="option-btn" onclick="selectEmotion('ansiedad', this)">😰 Ansiedad</button>
+                        </div>
+                        <div id="emotionResult" style="margin-top: 20px; font-weight: 700; font-size: 1.2rem;"></div>
+                    </div>
+
+                    <h3 style="margin: 30px 0 20px; color: var(--secondary);">💡 Aplicación en la Escuela</h3>
+                    
+                    <ul class="emoji-list">
+                        <li>
+                            <span class="emoji">📚</span>
+                            <div>
+                                <strong>Antes de un examen</strong><br>
+                                Identifica si sientes ansiedad, nervios o confianza. Reconocer la emoción 
+                                es el primer paso para manejarla.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">👥</span>
+                            <div>
+                                <strong>En trabajos en equipo</strong><br>
+                                Reconoce si te sientes frustrado, motivado o aburrido. Esto te ayuda 
+                                a comunicar tus necesidades.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">🎯</span>
+                            <div>
+                                <strong>Al recibir retroalimentación</strong><br>
+                                Identifica si te sientes defendido, agradecido o decepcionado. 
+                                Tus emociones te dicen qué valoras.
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="challenge-container">
+                        <h3>🎯 Reto: Diario Emocional</h3>
+                        <p>Registra 3 emociones que sentiste hoy y qué las provocó</p>
+                        <button class="start-btn" onclick="startChallenge('autoconocimiento')" style="margin-top: 20px;">
+                            Completar Reto ⚡
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN AUTORREGULACIÓN -->
+            <section id="autorregulacion" class="section">
+                <div class="content-card">
+                    <h2><span>🎭</span> Autorregulación Emocional</h2>
+                    
+                    <div class="concept-box">
+                        <strong>El superpoder del autocontrol</strong><br>
+                        Autorregularse no es reprimir emociones, es gestionarlas de manera 
+                        inteligente. Es la diferencia entre reaccionar impulsivamente y 
+                        responder conscientemente.
+                    </div>
+
+                    <h3 style="margin: 30px 0 20px; color: var(--accent);">🛠️ Técnicas de Regulación</h3>
+                    
+                    <div class="modules-grid">
+                        <div class="module-card" style="cursor: default;">
+                            <div class="module-icon">🫁</div>
+                            <h3>Respiración 4-7-8</h3>
+                            <p>Inhala 4 segundos, mantén 7, exhala 8. Activa tu sistema nervioso parasimpático.</p>
+                        </div>
+
+                        <div class="module-card" style="cursor: default;">
+                            <div class="module-icon">⏸️</div>
+                            <h3>Pausa de 10 segundos</h3>
+                            <p>Antes de reaccionar, cuenta hasta 10. Rompe el ciclo de la reacción automática.</p>
+                        </div>
+
+                        <div class="module-card" style="cursor: default;">
+                            <div class="module-icon">📝</div>
+                            <h3>Reencuadre Cognitivo</h3>
+                            <p>Cambia tu perspectiva: "Esto es un problema" → "Esto es un desafío".</p>
+                        </div>
+
+                        <div class="module-card" style="cursor: default;">
+                            <div class="module-icon">🏃</div>
+                            <h3>Movimiento Físico</h3>
+                            <p>Camina, estírate o haz ejercicio. Libera la tensión acumulada.</p>
+                        </div>
+                    </div>
+
+                    <div class="scenario-box" style="margin-top: 30px; background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); border-color: var(--accent);">
+                        <div class="scenario-title">🎮 Escenario Interactivo: El Examen</div>
+                        <div class="scenario-text">
+                            <strong>Situación:</strong> Es lunes por la mañana. Tienes un examen importante 
+                            en 30 minutos y sientes que el corazón te late muy rápido, las manos te sudan 
+                            y tu mente está en blanco.<br><br>
+                            <strong>¿Qué haces?</strong>
+                        </div>
+                        <div class="options-grid">
+                            <button class="option-btn" onclick="checkScenario('a', this)">
+                                A) Entrar en pánico y repasar frenéticamente
+                            </button>
+                            <button class="option-btn" onclick="checkScenario('b', this)">
+                                B) Respirar profundamente y recordar que te preparaste
+                            </button>
+                            <button class="option-btn" onclick="checkScenario('c', this)">
+                                C) Decirte que no importa y distraerte con el celular
+                            </button>
+                        </div>
+                        <div id="scenarioResult" style="margin-top: 20px; padding: 20px; border-radius: 15px; display: none; font-weight: 700;"></div>
+                    </div>
+
+                    <div class="challenge-container" style="background: var(--gradient-4);">
+                        <h3>🎯 Reto: Técnica de Respiración</h3>
+                        <p>Practica la respiración 4-7-8 ahora mismo</p>
+                        <button class="start-btn" onclick="startChallenge('autorregulacion')" style="margin-top: 20px; background: white; color: #43e97b;">
+                            Completar Reto ⚡
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN EMPATÍA -->
+            <section id="empatia" class="section">
+                <div class="content-card">
+                    <h2><span>🤝</span> Empatía y Habilidades Sociales</h2>
+                    
+                    <div class="concept-box">
+                        <strong>Conectar con los demás</strong><br>
+                        La empatía es ponerse en los zapatos del otro. Las habilidades sociales 
+                        te permiten construir relaciones saludables, resolver conflictos y 
+                        trabajar efectivamente en equipo.
+                    </div>
+
+                    <h3 style="margin: 30px 0 20px; color: var(--pink);">💝 Tipos de Empatía</h3>
+                    
+                    <ul class="emoji-list">
+                        <li>
+                            <span class="emoji">🧠</span>
+                            <div>
+                                <strong>Empatía Cognitiva</strong><br>
+                                Entender la perspectiva del otro: "Comprendo por qué piensas así".
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">💗</span>
+                            <div>
+                                <strong>Empatía Emocional</strong><br>
+                                Sentir lo que el otro siente: "Siento tu dolor/alegría".
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">🤲</span>
+                            <div>
+                                <strong>Preocupación Empática</strong><br>
+                                Motivación para ayudar: "Quiero apoyarte".
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="scenario-box" style="background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%); border-color: var(--warning);">
+                        <div class="scenario-title">🎮 Escenario: Conflicto con un Amigo</div>
+                        <div class="scenario-text">
+                            <strong>Situación:</strong> Tu mejor amigo llegó tarde a una reunión importante 
+                            y no te avisó. Te sientes enojado y decepcionado. Él llega y ves que tiene 
+                            los ojos rojos como si hubiera estado llorando.<br><br>
+                            <strong>¿Cómo respondes?</strong>
+                        </div>
+                        <div class="options-grid">
+                            <button class="option-btn" onclick="checkEmpathyScenario('a', this)">
+                                A) "¡Llegas tarde! ¡Siempre igual contigo!"
+                            </button>
+                            <button class="option-btn" onclick="checkEmpathyScenario('b', this)">
+                                B) Ignorarlo y no hablarle
+                            </button>
+                            <button class="option-btn" onclick="checkEmpathyScenario('c', this)">
+                                C) "Oye, te ves mal. ¿Estás bien? Hablemos después"
+                            </button>
+                        </div>
+                        <div id="empathyResult" style="margin-top: 20px; padding: 20px; border-radius: 15px; display: none; font-weight: 700;"></div>
+                    </div>
+
+                    <h3 style="margin: 30px 0 20px; color: var(--pink);">🎯 Aplicación en tu Vida</h3>
+                    
+                    <ul class="emoji-list">
+                        <li>
+                            <span class="emoji">👨‍‍👧👦</span>
+                            <div>
+                                <strong>En familia</strong><br>
+                                Escucha activa: cuando tus padres hablen, deja el celular y míralos a los ojos.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">🎓</span>
+                            <div>
+                                <strong>En la escuela</strong><br>
+                                Trabajo en equipo: valora las ideas de todos, incluso si son diferentes a las tuyas.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">💬</span>
+                            <div>
+                                <strong>Comunicación asertiva</strong><br>
+                                Expresa tus necesidades sin agredir: "Me siento..." en lugar de "Tú siempre..."
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="challenge-container" style="background: var(--gradient-2);">
+                        <h3>🎯 Reto: Acto de Empatía</h3>
+                        <p>Hoy, haz algo amable por alguien sin esperar nada a cambio</p>
+                        <button class="start-btn" onclick="startChallenge('empatia')" style="margin-top: 20px;">
+                            Completar Reto ⚡
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN PROYECTO DE VIDA -->
+            <section id="proyecto" class="section">
+                <div class="content-card">
+                    <h2><span>🎯</span> Proyecto de Vida con IE</h2>
+                    
+                    <div class="concept-box">
+                        <strong>Tu futuro, tu diseño</strong><br>
+                        La Inteligencia Emocional es fundamental para construir el proyecto de vida 
+                        que deseas. Te ayuda a tomar decisiones alineadas con tus valores, 
+                        manejar los obstáculos y mantener la motivación.
+                    </div>
+
+                    <div class="vision-board">
+                        <h3> Mi Visión de Futuro</h3>
+                        <p style="text-align: center; margin-bottom: 20px; font-size: 1.1rem;">
+                            Define tus metas usando la inteligencia emocional
+                        </p>
+                        
+                        <div style="margin: 20px 0;">
+                            <label style="display: block; margin-bottom: 10px; font-weight: 700;">📚 Metas Académicas:</label>
+                            <input type="text" class="goal-input" id="academicGoal" placeholder="Ej: Terminar la prepa con promedio de 9+">
+                        </div>
+
+                        <div style="margin: 20px 0;">
+                            <label style="display: block; margin-bottom: 10px; font-weight: 700;">💼 Metas Profesionales:</label>
+                            <input type="text" class="goal-input" id="careerGoal" placeholder="Ej: Estudiar la carrera que me apasione">
+                        </div>
+
+                        <div style="margin: 20px 0;">
+                            <label style="display: block; margin-bottom: 10px; font-weight: 700;">💖 Metas Personales:</label>
+                            <input type="text" class="goal-input" id="personalGoal" placeholder="Ej: Tener relaciones saludables y equilibradas">
+                        </div>
+
+                        <button class="add-goal-btn" onclick="saveGoals()">
+                            💾 Guardar mis Metas
+                        </button>
+                    </div>
+
+                    <div id="savedGoals" class="goals-list" style="display: none;">
+                        <h3 style="margin: 30px 0 20px; color: var(--primary);">✨ Mis Metas Guardadas</h3>
+                        <div id="goalsContainer"></div>
+                    </div>
+
+                    <h3 style="margin: 30px 0 20px; color: var(--primary);">🔑 Cómo la IE te ayuda en tu Proyecto de Vida</h3>
+                    
+                    <ul class="emoji-list">
+                        <li>
+                            <span class="emoji">🎯</span>
+                            <div>
+                                <strong>Toma de decisiones</strong><br>
+                                Reconocer tus emociones te ayuda a elegir la carrera y el camino 
+                                que realmente te apasiona, no solo lo que otros esperan.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">💪</span>
+                            <div>
+                                <strong>Resiliencia</strong><br>
+                                Cuando enfrentes rechazos o fracasos (que son parte del camino), 
+                                la autorregulación te permitirá levantarte más rápido.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">🤝</span>
+                            <div>
+                                <strong>Red de apoyo</strong><br>
+                                Las habilidades sociales te ayudan a construir relaciones que 
+                                te apoyarán en tu camino profesional y personal.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="emoji">🔥</span>
+                            <div>
+                                <strong>Motivación sostenida</strong><br>
+                                La motivación intrínseca te mantiene enfocado incluso cuando 
+                                nadie te está vigilando o premiando.
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="challenge-container" style="background: var(--gradient-1);">
+                        <h3>🎯 Reto Final: Carta a tu Yo del Futuro</h3>
+                        <p>Escribe una carta motivándote para dentro de 5 años</p>
+                        <button class="start-btn" onclick="startChallenge('proyecto')" style="margin-top: 20px;">
+                            Completar Reto ⚡
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN RETO FINAL -->
+            <section id="reto" class="section">
+                <div class="quiz-container">
+                    <div class="quiz-header">
+                        <div class="question-number" id="questionNumber">Pregunta 1 de 10</div>
+                        <div class="stat-item">
+                            <span>⭐</span>
+                            <span id="quizPoints">0 pts</span>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar" style="width: 10%"></div>
+                    </div>
+
+                    <div id="quizContent">
+                        <div class="question-text" id="questionText">
+                            Cargando pregunta...
+                        </div>
+                        <div class="options-grid" id="optionsContainer">
+                            <!-- Las opciones se generan dinámicamente -->
+                        </div>
+                    </div>
+
+                    <div id="quizTimer" class="challenge-timer" style="margin: 20px auto; display: block;">
+                        30s
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL DE RESULTADOS -->
+    <div class="results-modal" id="resultsModal">
+        <div class="results-content">
+            <div class="trophy">🏆</div>
+            <h2 style="font-size: 2.5rem; margin-bottom: 10px;">¡Felicidades!</h2>
+            <p style="font-size: 1.2rem; color: #666; margin-bottom: 20px;">
+                Has completado el Reto Final
+            </p>
+            
+            <div class="score-display" id="finalScore">0/1000</div>
+            
+            <div class="badge-grid">
+                <div class="badge unlocked" title="Autoconocimiento">🔍</div>
+                <div class="badge unlocked" title="Autorregulación">🎭</div>
+                <div class="badge unlocked" title="Empatía">💝</div>
+                <div class="badge unlocked" title="Líder Emocional"></div>
+            </div>
+
+            <p style="font-size: 1.3rem; margin: 20px 0; line-height: 1.6;">
+                <strong>Nivel alcanzado:</strong> <span id="finalLevel">Experto en IE</span><br>
+                <span id="finalMessage"></span>
+            </p>
+
+            <button class="start-btn" onclick="closeResults()" style="margin-top: 20px;">
+                🎮 Jugar de Nuevo
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast">
+        <span id="toastIcon">✅</span>
+        <span id="toastMessage">Mensaje</span>
+    </div>
+
+    <script>
+        // VARIABLES GLOBALES
+        let points = 0;
+        let level = 1;
+        let currentQuestion = 0;
+        let quizScore = 0;
+        let timerInterval;
+        let sessionTime = 25 * 60; // 25 minutos en segundos
+        let challengeActive = false;
+        let currentChallenge = null;
+
+        // BASE DE DATOS DE PREGUNTAS
+        const quizQuestions = [
+            {
+                question: "¿Cuál es el primer paso para desarrollar inteligencia emocional?",
+                options: [
+                    "Controlar a los demás",
+                    "Autoconocimiento emocional",
+                    "Ignorar las emociones",
+                    "Ser siempre feliz"
+                ],
+                correct: 1,
+                points: 100
+            },
+            {
+                question: "Estás muy enojado con un compañero. ¿Qué técnica de autorregulación usarías?",
+                options: [
+                    "Gritarle inmediatamente",
+                    "Respiración 4-7-8 y pausa de 10 segundos",
+                    "Guardar el enojo por semanas",
+                    "Vengarte de alguna forma"
+                ],
+                correct: 1,
+                points: 100
+            },
+            {
+                question: "Tu amigo llega triste. ¿Qué muestra empatía emocional?",
+                options: [
+                    "Decirle 'no es para tanto'",
+                    "Ignorarlo hasta que se le pase",
+                    "Escucharlo y validar sus sentimientos",
+                    "Contarle un chiste para distraerlo"
+                ],
+                correct: 2,
+                points: 100
+            },
+            {
+                question: "¿Qué es la motivación intrínseca?",
+                options: [
+                    "Hacer algo por recompensas externas",
+                    "Hacer algo porque te apasiona y da significado",
+                    "Hacer algo porque te obligan",
+                    "No tener motivación"
+                ],
+                correct: 1,
+                points: 100
+            },
+            {
+                question: "Antes de un examen sientes ansiedad. ¿Qué haces?",
+                options: [
+                    "Entrar en pánico total",
+                    "Reconocer la emoción y usar técnicas de respiración",
+                    "Faltar al examen",
+                    "Decirte que eres un fracaso"
+                ],
+                correct: 1,
+                points: 100
+            },
+            {
+                question: "En un trabajo en equipo hay conflicto. ¿Qué habilidad usas?",
+                options: [
+                    "Imponer tu idea a gritos",
+                    "Escucha activa y comunicación asertiva",
+                    "Abandonar el equipo",
+                    "Quejarte con el profesor sin hablar con ellos"
+                ],
+                correct: 1,
+                points: 100
+            },
+            {
+                question: "¿Cuál es la diferencia entre reaccionar y responder?",
+                options: [
+                    "No hay diferencia",
+                    "Reaccionar es impulsivo, responder es consciente",
+                    "Reaccionar es mejor",
+                    "Responder es de débiles"
+                ],
+                correct: 1,
+                points: 100
+            },
+            {
+                question: "Para tu proyecto de vida, la IE te ayuda a:",
+                options: [
+                    "Solo a conseguir dinero",
+                    "Tomar decisiones alineadas con tus valores y manejar obstáculos",
+                    "Caerle bien a todos",
+                    "Nada, es pérdida de tiempo"
+                ],
+                correct: 1,
+                points: 100
+            },
+            {
+                question: "Recibes una crítica constructiva. ¿Cómo reaccionas con IE?",
+                options: [
+                    "Te enojas y te defiendes agresivamente",
+                    "La ignoras completamente",
+                    "Escuchas, reflexionas y agradeces el feedback",
+                    "Te sientes destruido por días"
+                ],
+                correct: 2,
+                points: 100
+            },
+            {
+                question: "¿Qué pilar de la IE te ayuda a entender la perspectiva de otros?",
+                options: [
+                    "Autoconocimiento",
+                    "Autorregulación",
+                    "Empatía",
+                    "Motivación"
+                ],
+                correct: 2,
+                points: 100
+            }
+        ];
+
+        // COUNTDOWN INICIAL
+        function startCountdown() {
+            let count = 3;
+            const countdownEl = document.getElementById('countdownNumber');
+            const startBtn = document.getElementById('startBtn');
+            
+            const interval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownEl.textContent = count;
+                } else if (count === 0) {
+                    countdownEl.textContent = '¡YA!';
+                    startBtn.disabled = false;
+                    clearInterval(interval);
+                }
+            }, 1000);
+        }
+
+        // INICIAR APP
+        document.getElementById('startBtn').addEventListener('click', () => {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            startSessionTimer();
+            showToast('¡Bienvenido a EmoQuest MX! 🎮', 'success');
+            createConfetti();
+        });
+
+        // TIMER DE SESIÓN
+        function startSessionTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                sessionTime--;
+                updateTimerDisplay();
+                if (sessionTime <= 0) {
+                    clearInterval(timerInterval);
+                    showToast('¡Tiempo de sesión completado!', 'info');
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(sessionTime / 60);
+            const seconds = sessionTime % 60;
+            document.getElementById('sessionTimer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // NAVEGACIÓN
+        function showSection(sectionId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Mostrar sección seleccionada
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Actualizar botones de navegación
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Si es la sección de reto, iniciar quiz
+            if (sectionId === 'reto') {
+                initQuiz();
+            }
+        }
+
+        // SISTEMA DE PUNTOS
+        function addPoints(amount) {
+            points += amount;
+            document.getElementById('totalPoints').textContent = `${points} pts`;
+            
+            // Actualizar nivel
+            if (points >= 1000) level = 5;
+            else if (points >= 700) level = 4;
+            else if (points >= 400) level = 3;
+            else if (points >= 200) level = 2;
+            
+            document.getElementById('level').textContent = `Nivel ${level}`;
+            
+            // Animación
+            const statItem = document.getElementById('totalPoints').parentElement;
+            statItem.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                statItem.style.transform = 'scale(1)';
+            }, 300);
+        }
+
+        // TOAST NOTIFICATIONS
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toast.className = 'toast show ' + type;
+            toastMessage.textContent = message;
+            
+            const icons = {
+                success: '✅',
+                error: '❌',
+                info: 'ℹ️'
+            };
+            toastIcon.textContent = icons[type] || 'ℹ️';
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // CONFETTI EFFECT
+        function createConfetti() {
+            const colors = ['#6C63FF', '#FF6B6B', '#4ECDC4', '#FFE66D', '#FF6B9D'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 50);
+            }
+        }
+
+        // SELECCIÓN DE EMOCIONES
+        function selectEmotion(emotion, btn) {
+            // Remover clase active de todos los botones
+            document.querySelectorAll('#autoconocimiento .option-btn').forEach(b => {
+                b.classList.remove('correct');
+            });
+            
+            btn.classList.add('correct');
+            
+            const messages = {
+                'alegría': '😊 ¡Excelente! La alegría es una emoción que nos da energía y creatividad.',
+                'tristeza': '😢 La tristeza es válida. Nos ayuda a procesar pérdidas y nos hace más empáticos.',
+                'enojo': '😠 El enojo nos señala cuando algo no está bien. La clave es expresarlo constructivamente.',
+                'miedo': '😰 El miedo nos protege del peligro, pero no debe paralizarnos.',
+                'calma': '😌 ¡Perfecto! La calma es un estado ideal para tomar decisiones.',
+                'ansiedad': '😰 La ansiedad es común. Respira y recuerda que puedes manejarlo.'
+            };
+            
+            document.getElementById('emotionResult').textContent = messages[emotion];
+            addPoints(25);
+            showToast('+25 puntos por autoconocimiento', 'success');
+        }
+
+        // ESCENARIOS
+        function checkScenario(option, btn) {
+            const resultDiv = document.getElementById('scenarioResult');
+            resultDiv.style.display = 'block';
+            
+            document.querySelectorAll('.scenario-box .option-btn').forEach(b => {
+                b.classList.remove('correct', 'incorrect');
+            });
+            
+            if (option === 'b') {
+                btn.classList.add('correct');
+                resultDiv.style.background = '#d4edda';
+                resultDiv.style.color = '#155724';
+                resultDiv.innerHTML = '✅ ¡Correcto! La respiración y el autocontrol te ayudan a manejar la ansiedad. Recuerda: te preparaste y puedes hacerlo.';
+                addPoints(50);
+                showToast('+50 puntos por autorregulación', 'success');
+            } else {
+                btn.classList.add('incorrect');
+                resultDiv.style.background = '#f8d7da';
+                resultDiv.style.color = '#721c24';
+                resultDiv.innerHTML = '❌ Esta opción no te ayuda. El pánico o la evitación solo empeoran la situación. Intenta la opción B.';
+            }
+        }
+
+        function checkEmpathyScenario(option, btn) {
+            const resultDiv = document.getElementById('empathyResult');
+            resultDiv.style.display = 'block';
+            
+            document.querySelectorAll('.scenario-box .option-btn').forEach(b => {
+                b.classList.remove('correct', 'incorrect');
+            });
+            
+            if (option === 'c') {
+                btn.classList.add('correct');
+                resultDiv.style.background = '#d4edda';
+                resultDiv.style.color = '#155724';
+                resultDiv.innerHTML = '✅ ¡Excelente empatía! Primero te preocupas por su bienestar. Eso demuestra inteligencia emocional y fortalece la amistad.';
+                addPoints(50);
+                showToast('+50 puntos por empatía', 'success');
+            } else {
+                btn.classList.add('incorrect');
+                resultDiv.style.background = '#f8d7da';
+                resultDiv.style.color = '#721c24';
+                resultDiv.innerHTML = '❌ Reaccionar con enojo o ignorarlo daña la relación. Observa primero, hay señales de que algo pasa.';
+            }
+        }
+
+        // GUARDAR METAS
+        function saveGoals() {
+            const academic = document.getElementById('academicGoal').value;
+            const career = document.getElementById('careerGoal').value;
+            const personal = document.getElementById('personalGoal').value;
+            
+            if (!academic && !career && !personal) {
+                showToast('Escribe al menos una meta', 'error');
+                return;
+            }
+            
+            const goalsContainer = document.getElementById('goalsContainer');
+            goalsContainer.innerHTML = '';
+            
+            const goals = [
+                { text: academic, icon: '📚' },
+                { text: career, icon: '💼' },
+                { text: personal, icon: '💖' }
+            ];
+            
+            goals.forEach((goal, index) => {
+                if (goal.text) {
+                    const goalDiv = document.createElement('div');
+                    goalDiv.className = 'goal-item';
+                    goalDiv.innerHTML = `
+                        <span>${goal.icon} ${goal.text}</span>
+                        <input type="checkbox" class="goal-checkbox" onchange="toggleGoal(this)">
+                    `;
+                    goalsContainer.appendChild(goalDiv);
+                }
+            });
+            
+            document.getElementById('savedGoals').style.display = 'block';
+            addPoints(75);
+            showToast('¡Metas guardadas! +75 pts', 'success');
+            createConfetti();
+        }
+
+        function toggleGoal(checkbox) {
+            const goalItem = checkbox.parentElement;
+            if (checkbox.checked) {
+                goalItem.classList.add('completed');
+                addPoints(25);
+                showToast('¡Meta completada! +25 pts', 'success');
+            } else {
+                goalItem.classList.remove('completed');
+            }
+        }
+
+        // INICIAR RETOS
+        function startChallenge(type) {
+            currentChallenge = type;
+            challengeActive = true;
+            
+            const challenges = {
+                'conceptos': { time: 30, message: 'Responde correctamente sobre conceptos de IE' },
+                'autoconocimiento': { time: 60, message: 'Registra 3 emociones del día' },
+                'autorregulacion': { time: 45, message: 'Practica respiración 4-7-8' },
+                'empatia': { time: 60, message: 'Realiza un acto de empatía' },
+                'proyecto': { time: 90, message: 'Escribe tu carta al futuro' }
+            };
+            
+            const challenge = challenges[type];
+            showToast(`Reto activado: ${challenge.message}`, 'info');
+            
+            // Simular completado después del tiempo
+            setTimeout(() => {
+                if (challengeActive) {
+                    completeChallenge(type);
+                }
+            }, challenge.time * 100); // Acelerado para demo
+            
+            showToast('¡Reto en progreso! Tienes ' + challenge.time + ' segundos', 'info');
+        }
+
+        function completeChallenge(type) {
+            challengeActive = false;
+            const pointsMap = {
+                'conceptos': 100,
+                'autoconocimiento': 150,
+                'autorregulacion': 200,
+                'empatia': 250,
+                'proyecto': 300
+            };
+            
+            addPoints(pointsMap[type]);
+            showToast(`¡Reto completado! +${pointsMap[type]} puntos`, 'success');
+            createConfetti();
+        }
+
+        // QUIZ FINAL
+        function initQuiz() {
+            currentQuestion = 0;
+            quizScore = 0;
+            document.getElementById('quizPoints').textContent = '0 pts';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= quizQuestions.length) {
+                showResults();
+                return;
+            }
+            
+            const question = quizQuestions[currentQuestion];
+            document.getElementById('questionNumber').textContent = 
+                `Pregunta ${currentQuestion + 1} de ${quizQuestions.length}`;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('progressBar').style.width = 
+                `${((currentQuestion + 1) / quizQuestions.length) * 100}%`;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+            
+            // Iniciar timer para esta pregunta
+            startQuestionTimer();
+        }
+
+        function startQuestionTimer() {
+            let timeLeft = 30;
+            const timerEl = document.getElementById('quizTimer');
+            timerEl.textContent = timeLeft + 's';
+            timerEl.style.display = 'block';
+            
+            if (window.questionTimer) clearInterval(window.questionTimer);
+            
+            window.questionTimer = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft + 's';
+                
+                if (timeLeft <= 0) {
+                    clearInterval(window.questionTimer);
+                    checkAnswer(-1, null); // Tiempo agotado
+                }
+            }, 1000);
+        }
+
+        function checkAnswer(selectedIndex, btn) {
+            clearInterval(window.questionTimer);
+            
+            const question = quizQuestions[currentQuestion];
+            const options = document.querySelectorAll('#optionsContainer .option-btn');
+            
+            options.forEach((opt, index) => {
+                opt.disabled = true;
+                if (index === question.correct) {
+                    opt.classList.add('correct');
+                } else if (index === selectedIndex && selectedIndex !== question.correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            if (selectedIndex === question.correct) {
+                quizScore += question.points;
+                document.getElementById('quizPoints').textContent = `${quizScore} pts`;
+                addPoints(question.points);
+                showToast('¡Correcto! +' + question.points + ' pts', 'success');
+            } else if (selectedIndex === -1) {
+                showToast('⏱️ Tiempo agotado', 'error');
+            } else {
+                showToast('Incorrecto', 'error');
+            }
+            
+            setTimeout(() => {
+                currentQuestion++;
+                loadQuestion();
+            }, 2000);
+        }
+
+        function showResults() {
+            const percentage = (quizScore / 1000) * 100;
+            document.getElementById('finalScore').textContent = `${quizScore}/1000`;
+            
+            let message = '';
+            let level = '';
+            
+            if (percentage >= 90) {
+                message = '¡Eres un MAESTRO de la Inteligencia Emocional! 🌟';
+                level = 'Experto en IE';
+            } else if (percentage >= 70) {
+                message = '¡Excelente trabajo! Tienes gran potencial. 💪';
+                level = 'Avanzado';
+            } else if (percentage >= 50) {
+                message = 'Vas por buen camino. ¡Sigue practicando! 📚';
+                level = 'Intermedio';
+            } else {
+                message = 'Sigue aprendiendo. ¡Tú puedes! 🌱';
+                level = 'Principiante';
+            }
+            
+            document.getElementById('finalMessage').textContent = message;
+            document.getElementById('finalLevel').textContent = level;
+            
+            setTimeout(() => {
+                document.getElementById('resultsModal').style.display = 'flex';
+                createConfetti();
+            }, 500);
+        }
+
+        function closeResults() {
+            document.getElementById('resultsModal').style.display = 'none';
+            showSection('inicio');
+            // Resetear navegación visual
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.nav-btn').classList.add('active');
+        }
+
+        // INICIAR COUNTDOWN AL CARGAR
+        window.onload = startCountdown;
+
+        // SERVICE WORKER PARA PWA (opcional)
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript,').catch(() => {
+                // Silent fail - no es crítico
+            });
+        }
+    </script>
+</body>
+</html>
